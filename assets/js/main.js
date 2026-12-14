@@ -139,16 +139,30 @@
 
   const quoteBtn = (label) => `<a class="btn" href="#contato" data-quote="${esc(label)}">Pedir orçamento</a>`;
 
-  // Categoria: lista completa de produtos
-  $$('[data-cat]').forEach((b) => b.addEventListener('click', (e) => {
-    e.stopPropagation();
-    const c = DATA.cats[+b.dataset.cat];
+  // Categoria: produtos com foto (como no site antigo) + catálogo completo
+  const openCat = (i, from) => {
+    const c = DATA.cats[i]; if (!c) return;
+    const tiles = c.items.filter((p) => p.i), texts = c.items.filter((p) => !p.i);
+    const total = c.items.length + c.more.length;
     open(`<article class="m-cat">
-      <header class="m-head"><img src="assets/img/cat/${esc(c.slug)}.webp" width="300" height="330" alt=""><div><p class="m-kick">${c.p.length} produtos nesta categoria</p><h3 id="m-t">${esc(c.t)}</h3><p>${esc(c.intro)}</p></div></header>
-      <ol class="prods">${c.p.map(([n, d]) => `<li><b>${esc(n)}</b><span>${esc(d)}</span></li>`).join('')}</ol>
+      <header class="m-head"><img src="assets/p/${esc(c.art)}-640.webp" width="300" height="330" alt=""><div><p class="m-kick">${total} produtos nesta categoria</p><h3 id="m-t">${esc(c.t)}</h3><p>${esc(c.intro)}</p></div></header>
+      ${tiles.length ? `<ul class="ptiles">${tiles.map((p) => {
+        const inner = `<img src="assets/p/${esc(p.i)}-640.webp" width="300" height="330" alt="" loading="lazy"><span class="pt"><b>${esc(p.n)}</b>${p.d ? `<span>${esc(p.d)}</span>` : ''}</span>`;
+        return `<li>${p.u ? `<a href="${esc(p.u)}">${inner}</a>` : `<div class="nolink">${inner}</div>`}</li>`;
+      }).join('')}</ul>` : ''}
+      ${texts.length ? `${tiles.length ? '<p class="m-sub">Mais soluções</p>' : ''}<ol class="prods">${texts.map((p) => `<li><b>${esc(p.n)}</b><span>${esc(p.d)}</span></li>`).join('')}</ol>` : ''}
+      ${c.more.length ? `<p class="m-sub">Também no catálogo</p><ul class="chips">${c.more.map((n) => `<li>${esc(n)}</li>`).join('')}</ul>` : ''}
       <footer class="m-foot">${quoteBtn(c.t)}<p>Locação, venda ou projeto sob medida.</p></footer>
-    </article>`, b);
-  }));
+    </article>`, from);
+  };
+  $$('[data-cat]').forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation(); openCat(+b.dataset.cat, b); }));
+  // Link direto para uma categoria (#cat-slug), usado pelas páginas de produto
+  const fromHash = () => {
+    const m = location.hash.match(/^#cat-([a-z-]+)$/); if (!m) return;
+    const i = DATA.cats.findIndex((c) => c.slug === m[1]);
+    if (i >= 0) { $('#solucoes').scrollIntoView(); openCat(i, $(`[data-cat="${i}"]`)); }
+  };
+  addEventListener('hashchange', fromHash); fromHash();
 
   // Destaque: galeria de fotos + detalhes
   $$('[data-w]').forEach((b) => b.addEventListener('click', () => {
