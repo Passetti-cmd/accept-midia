@@ -103,49 +103,112 @@
     stage.addEventListener('pointerleave', () => { frame.style.removeProperty('--ry'); frame.style.removeProperty('--rx'); });
   }
 
-  /* Brilho que segue o cursor nos cards de categoria */
-  if (fine) $('#cats')?.addEventListener('pointermove', (e) => {
-    const c = e.target.closest('.cat'); if (!c) return;
-    const r = c.getBoundingClientRect();
-    c.style.setProperty('--mx', `${e.clientX - r.left}px`); c.style.setProperty('--my', `${e.clientY - r.top}px`);
-  });
+  /* Dados das janelas de detalhes */
+  const DATA = JSON.parse($('#data').textContent);
+  const esc = (v) => String(v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const icoL = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>';
+  const icoR = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>';
 
-  /* Filtro de categorias com View Transitions (Baseline) */
-  const btns = $$('.filters button'), cats = $$('#cats .cat');
-  const applyFilter = (f) => {
-    btns.forEach((b) => b.setAttribute('aria-pressed', b.dataset.f === f));
-    cats.forEach((c) => { c.hidden = f !== 'todas' && c.dataset.g !== f; });
+  /* Cards que viram: no toque, o primeiro toque vira o card; o botão do verso abre os produtos */
+  const flips = $$('.flip');
+  flips.forEach((f) => f.addEventListener('click', (e) => {
+    if (e.target.closest('[data-cat]')) return;
+    if (fine) return; // no desktop o hover já vira
+    const on = !f.classList.contains('on');
+    flips.forEach((x) => x.classList.remove('on'));
+    f.classList.toggle('on', on);
+  }));
+
+  const modal = $('#modal'), body = $('#m-body');
+  let lastFocus = null, interest = '';
+  const open = (html, from) => {
+    lastFocus = from; body.innerHTML = html; modal.scrollTop = 0;
+    if (!modal.open) modal.showModal();
+    initGallery();
   };
-  btns.forEach((b) => b.addEventListener('click', () => {
-    const f = b.dataset.f;
-    if (document.startViewTransition && !reduce) document.startViewTransition(() => applyFilter(f));
-    else applyFilter(f);
+  const closeModal = () => modal.close();
+  $('#m-close').addEventListener('click', closeModal);
+  modal.addEventListener('click', (e) => {
+    if (e.target === modal) return closeModal();
+    const cta = e.target.closest('[data-quote]');
+    if (cta) { closeModal(); prefill(cta.dataset.quote); }
+    const nav = e.target.closest('[data-goto]');
+    if (nav) showCase(+nav.dataset.goto, lastFocus);
+  });
+  modal.addEventListener('close', () => { body.innerHTML = ''; lastFocus?.focus({ preventScroll: true }); });
+
+  const quoteBtn = (label) => `<a class="btn" href="#contato" data-quote="${esc(label)}">Pedir orçamento</a>`;
+
+  // Categoria: lista completa de produtos
+  $$('[data-cat]').forEach((b) => b.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const c = DATA.cats[+b.dataset.cat];
+    open(`<article class="m-cat">
+      <header class="m-head"><img src="assets/img/cat/${esc(c.slug)}.webp" width="300" height="330" alt=""><div><p class="m-kick">${c.p.length} produtos nesta categoria</p><h3 id="m-t">${esc(c.t)}</h3><p>${esc(c.intro)}</p></div></header>
+      <ol class="prods">${c.p.map(([n, d]) => `<li><b>${esc(n)}</b><span>${esc(d)}</span></li>`).join('')}</ol>
+      <footer class="m-foot">${quoteBtn(c.t)}<p>Locação, venda ou projeto sob medida.</p></footer>
+    </article>`, b);
   }));
 
-  /* Modal de detalhes */
-  const modal = $('#modal'), W = window.WORKS || [];
-  const mImg = $('#m-img'), mT = $('#m-t'), mD = $('#m-d');
-  let lastFocus = null, chosen = '';
+  // Destaque: galeria de fotos + detalhes
   $$('[data-w]').forEach((b) => b.addEventListener('click', () => {
-    const it = W[+b.dataset.w]; if (!it) return;
-    lastFocus = b; chosen = it.t;
-    mImg.src = `assets/img/${it.img}-640.webp`;
-    mImg.srcset = `assets/img/${it.img}-640.webp 640w, assets/img/${it.img}-1200.webp 1200w`;
-    mImg.sizes = '(max-width: 700px) 96vw, 50vw';
-    mImg.alt = it.alt; mT.textContent = it.t; mD.textContent = it.d;
-    modal.showModal();
+    const w = DATA.works[b.dataset.w]; if (!w) return;
+    const imgs = w.g.map(([n, [iw, ih]], i) => `<img src="assets/img/g/${esc(n)}.webp" width="${iw}" height="${ih}" alt="${esc(w.alt)}, foto ${i + 1}" ${i ? 'loading="lazy"' : ''} decoding="async">`).join('');
+    const multi = w.g.length > 1;
+    open(`<div class="m-grid">
+      <div class="gal">${multi ? `<button class="nav-b prev" type="button" aria-label="Foto anterior">${icoL}</button>` : ''}<div class="track" tabindex="0" aria-label="Fotos">${imgs}</div>${multi ? `<button class="nav-b next" type="button" aria-label="Próxima foto">${icoR}</button><div class="dots">${w.g.map((_, i) => `<button type="button" aria-label="Foto ${i + 1}"${i ? '' : ' aria-current="true"'}></button>`).join('')}</div>` : ''}</div>
+      <div class="m-body"><h3 id="m-t">${esc(w.t)}</h3><p>${esc(w.d)}</p><ul class="m-feats">${w.f.map((f) => `<li>${esc(f)}</li>`).join('')}</ul>${quoteBtn(w.t)}</div>
+    </div>`, b);
   }));
-  const closeModal = () => { modal.close(); };
-  $('#m-close').addEventListener('click', closeModal);
-  modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
-  modal.addEventListener('close', () => lastFocus?.focus({ preventScroll: true }));
-  $('#m-cta').addEventListener('click', () => {
-    closeModal();
-    const sel = $('#f-tipo'), msg = $('#f-msg');
-    if (msg && !msg.value) msg.value = `Tenho interesse em ${chosen.toLowerCase()} para o meu evento.`;
-    const opt = [...sel.options].find((o) => chosen.toLowerCase().includes(o.text.toLowerCase().split(' ')[0]));
-    if (opt) sel.value = opt.text;
+
+  // Case de cliente
+  const showCase = (i, from) => {
+    const n = DATA.cases.length, c = DATA.cases[(i + n) % n], k = (i + n) % n;
+    open(`<div class="m-case">
+      <img src="assets/img/cases/${esc(c.id)}.webp" width="${c.wh[0]}" height="${c.wh[1]}" alt="${esc(c.c)}: ${esc(c.p)}">
+      <div class="m-body"><p class="m-kick">Trabalho realizado · ${k + 1} de ${n}</p><h3 id="m-t">${esc(c.c)}</h3><p><b>${esc(c.p)}</b></p><p>${esc(c.d)}</p>${c.l ? `<div class="m-tags"><span>${esc(c.l)}</span></div>` : ''}
+      <div class="pager"><button type="button" class="btn ghost" data-goto="${k - 1}">← Anterior</button><button type="button" class="btn ghost" data-goto="${k + 1}">Próximo →</button></div>
+      ${quoteBtn('Algo parecido com o projeto ' + c.c + ' (' + c.p + ')')}</div>
+    </div>`, from);
+  };
+  $$('[data-case]').forEach((b) => b.addEventListener('click', () => showCase(+b.dataset.case, b)));
+  modal.addEventListener('keydown', (e) => {
+    const pg = $('.pager', modal); if (!pg) return;
+    if (e.key === 'ArrowRight') $('[data-goto]:last-child', pg).click();
+    if (e.key === 'ArrowLeft') $('[data-goto]', pg).click();
   });
+
+  // Galeria com scroll-snap, setas e bolinhas
+  function initGallery() {
+    const g = $('.gal', modal); if (!g) return;
+    const tr = $('.track', g), dots = $$('.dots button', g);
+    const go = (i) => { const imgs = tr.children; i = Math.max(0, Math.min(imgs.length - 1, i)); tr.scrollTo({ left: imgs[i].offsetLeft, behavior: reduce ? 'auto' : 'smooth' }); };
+    const cur = () => Math.round(tr.scrollLeft / tr.clientWidth);
+    $('.prev', g)?.addEventListener('click', () => go(cur() - 1));
+    $('.next', g)?.addEventListener('click', () => go(cur() + 1));
+    dots.forEach((d, i) => d.addEventListener('click', () => go(i)));
+    tr.addEventListener('scroll', () => { const c = cur(); dots.forEach((d, i) => d.setAttribute('aria-current', i === c ? 'true' : 'false')); }, { passive: true });
+    tr.addEventListener('keydown', (e) => { if (e.key === 'ArrowRight') { e.preventDefault(); go(cur() + 1); } if (e.key === 'ArrowLeft') { e.preventDefault(); go(cur() - 1); } });
+  }
+
+  // Ver todos os trabalhos
+  const more = $('#more');
+  more?.addEventListener('click', () => {
+    const hidden = $$('.case[data-more]');
+    const show = more.getAttribute('aria-expanded') !== 'true';
+    hidden.forEach((li) => { li.hidden = !show; li.classList.toggle('new', show); });
+    more.setAttribute('aria-expanded', show);
+    more.textContent = show ? 'Mostrar menos' : `Ver todos os ${DATA.cases.length} trabalhos`;
+    if (!show) $('#clientes').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
+  });
+
+  // Preenche o formulário a partir de um "Pedir orçamento"
+  function prefill(what) {
+    const sel = $('#f-tipo'), msg = $('#f-msg');
+    const opt = [...sel.options].find((o) => o.text === what);
+    if (opt) sel.value = opt.text;
+    if (msg && !msg.value) msg.value = `Tenho interesse em: ${what}.`;
+  }
 
   /* Formulário → WhatsApp (o site é estático, sem backend) */
   const form = $('#form');
