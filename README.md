@@ -7,16 +7,24 @@ Feito em HTML, CSS e JavaScript puros: sem framework, sem build e sem dependênc
 ## Estrutura
 
 ```
-index.html            página única, com todo o conteúdo no HTML (bom para SEO)
-404.html              página de erro
-robots.txt            libera indexação e aponta o sitemap
-sitemap.xml
-site.webmanifest      ícones e cores para instalar como app (PWA básico)
+index.html                 página inicial
+produtos/<produto>.html    uma página por produto (77 páginas)
+404.html  robots.txt  sitemap.xml  site.webmanifest
 assets/
-  css/styles.css      estilos (mobile-first)
-  js/main.js          interações
-  img/                imagens WebP em 640px e 1200px, ícones e og-image
+  css/styles.css           estilos (mobile-first)
+  js/main.js               interações da home
+  js/produto.js            interações das páginas de produto
+  img/
+    site/                  logo, ícones e imagem de compartilhamento (og-image)
+    hero/                  foto principal do topo
+    destaques/             fotos da seção Destaques (+ galeria/)
+    clientes/              logos e fotos dos trabalhos realizados
+    categorias/            arte de cada categoria e, dentro de cada pasta, a miniatura de cada produto
+    produtos/<produto>/    capa, foto-NN (galeria) e secao-NN (imagens das seções)
+  video/<produto>/         vídeos dos produtos (mp4 + capa jpg)
 ```
+
+Para trocar a foto de um produto, substitua o arquivo dentro de `assets/img/produtos/<produto>/` mantendo o mesmo nome (existem versões de 640 e 1280 px).
 
 ## O que tem
 

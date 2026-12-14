@@ -145,9 +145,9 @@
     const tiles = c.items.filter((p) => p.i), texts = c.items.filter((p) => !p.i);
     const total = c.items.length + c.more.length;
     open(`<article class="m-cat">
-      <header class="m-head"><img src="assets/p/${esc(c.art)}-640.webp" width="300" height="330" alt=""><div><p class="m-kick">${total} produtos nesta categoria</p><h3 id="m-t">${esc(c.t)}</h3><p>${esc(c.intro)}</p></div></header>
+      <header class="m-head"><img src="${esc(c.art)}" width="300" height="330" alt=""><div><p class="m-kick">${total} produtos nesta categoria</p><h3 id="m-t">${esc(c.t)}</h3><p>${esc(c.intro)}</p></div></header>
       ${tiles.length ? `<ul class="ptiles">${tiles.map((p) => {
-        const inner = `<img src="assets/p/${esc(p.i)}-640.webp" width="300" height="330" alt="" loading="lazy"><span class="pt"><b>${esc(p.n)}</b>${p.d ? `<span>${esc(p.d)}</span>` : ''}</span>`;
+        const inner = `<img src="${esc(p.i)}" width="300" height="330" alt="" loading="lazy"><span class="pt"><b>${esc(p.n)}</b>${p.d ? `<span>${esc(p.d)}</span>` : ''}</span>`;
         return `<li>${p.u ? `<a href="${esc(p.u)}">${inner}</a>` : `<div class="nolink">${inner}</div>`}</li>`;
       }).join('')}</ul>` : ''}
       ${texts.length ? `${tiles.length ? '<p class="m-sub">Mais soluções</p>' : ''}<ol class="prods">${texts.map((p) => `<li><b>${esc(p.n)}</b><span>${esc(p.d)}</span></li>`).join('')}</ol>` : ''}
@@ -167,7 +167,7 @@
   // Destaque: galeria de fotos + detalhes
   $$('[data-w]').forEach((b) => b.addEventListener('click', () => {
     const w = DATA.works[b.dataset.w]; if (!w) return;
-    const imgs = w.g.map(([n, [iw, ih]], i) => `<img src="assets/img/g/${esc(n)}.webp" width="${iw}" height="${ih}" alt="${esc(w.alt)}, foto ${i + 1}" ${i ? 'loading="lazy"' : ''} decoding="async">`).join('');
+    const imgs = w.g.map(([n, [iw, ih]], i) => `<img src="assets/img/destaques/galeria/${esc(n)}.webp" width="${iw}" height="${ih}" alt="${esc(w.alt)}, foto ${i + 1}" ${i ? 'loading="lazy"' : ''} decoding="async">`).join('');
     const multi = w.g.length > 1;
     open(`<div class="m-grid">
       <div class="gal">${multi ? `<button class="nav-b prev" type="button" aria-label="Foto anterior">${icoL}</button>` : ''}<div class="track" tabindex="0" aria-label="Fotos">${imgs}</div>${multi ? `<button class="nav-b next" type="button" aria-label="Próxima foto">${icoR}</button><div class="dots">${w.g.map((_, i) => `<button type="button" aria-label="Foto ${i + 1}"${i ? '' : ' aria-current="true"'}></button>`).join('')}</div>` : ''}</div>
@@ -179,7 +179,7 @@
   const showCase = (i, from) => {
     const n = DATA.cases.length, c = DATA.cases[(i + n) % n], k = (i + n) % n;
     open(`<div class="m-case">
-      <img src="assets/img/cases/${esc(c.id)}.webp" width="${c.wh[0]}" height="${c.wh[1]}" alt="${esc(c.c)}: ${esc(c.p)}">
+      <img src="assets/img/clientes/${esc(c.id)}.webp" width="${c.wh[0]}" height="${c.wh[1]}" alt="${esc(c.c)}: ${esc(c.p)}">
       <div class="m-body"><p class="m-kick">Trabalho realizado · ${k + 1} de ${n}</p><h3 id="m-t">${esc(c.c)}</h3><p><b>${esc(c.p)}</b></p><p>${esc(c.d)}</p>${c.l ? `<div class="m-tags"><span>${esc(c.l)}</span></div>` : ''}
       <div class="pager"><button type="button" class="btn ghost" data-goto="${k - 1}">← Anterior</button><button type="button" class="btn ghost" data-goto="${k + 1}">Próximo →</button></div>
       ${quoteBtn('Algo parecido com o projeto ' + c.c + ' (' + c.p + ')')}</div>
