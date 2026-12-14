@@ -143,7 +143,7 @@
   const openCat = (i, from) => {
     const c = DATA.cats[i]; if (!c) return;
     const tiles = c.items.filter((p) => p.i), texts = c.items.filter((p) => !p.i);
-    const total = c.items.length + c.more.length;
+    const total = c.items.length;
     open(`<article class="m-cat">
       <header class="m-head"><img src="${esc(c.art)}" width="300" height="330" alt=""><div><p class="m-kick">${total} produtos nesta categoria</p><h3 id="m-t">${esc(c.t)}</h3><p>${esc(c.intro)}</p></div></header>
       ${tiles.length ? `<ul class="ptiles">${tiles.map((p) => {
@@ -151,7 +151,7 @@
         return `<li>${p.u ? `<a href="${esc(p.u)}">${inner}</a>` : `<div class="nolink">${inner}</div>`}</li>`;
       }).join('')}</ul>` : ''}
       ${texts.length ? `${tiles.length ? '<p class="m-sub">Mais soluções</p>' : ''}<ol class="prods">${texts.map((p) => `<li><b>${esc(p.n)}</b><span>${esc(p.d)}</span></li>`).join('')}</ol>` : ''}
-      ${c.more.length ? `<p class="m-sub">Também no catálogo</p><ul class="chips">${c.more.map((n) => `<li>${esc(n)}</li>`).join('')}</ul>` : ''}
+      ${c.more.length ? `<p class="m-sub">Outras variações sob consulta <small>(toque para pedir orçamento)</small></p><ul class="chips">${c.more.map((n) => `<li><a href="https://wa.me/${window.WA}?text=${encodeURIComponent('Olá, Accept Mídia! Tenho interesse em ' + n + '. Pode me mandar mais informações?')}" target="_blank" rel="noopener">${esc(n)}</a></li>`).join('')}</ul>` : ''}
       <footer class="m-foot">${quoteBtn(c.t)}<p>Locação, venda ou projeto sob medida.</p></footer>
     </article>`, from);
   };

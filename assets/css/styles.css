@@ -558,3 +558,10 @@ dialog.modal[open] { animation: pop .4s var(--ease); }
 .pp-sec.pp-title-only { padding-block: clamp(44px, 6vw, 72px); }
 .pp-sec.pp-title-only .title { margin: 0; }
 @media (max-width: 760px) { .psteps .pcard.has-img .ci img { min-height: 0; max-height: 280px; aspect-ratio: 16 / 10; } }
+.pp-hero .pic.small { padding: clamp(20px, 3vw, 36px); background: radial-gradient(circle at 50% 40%, rgb(238 116 33 / .28), #000 70%); }
+.pp-hero .pic.small img { width: auto; max-width: 100%; max-height: 460px; border-radius: 18px; box-shadow: 0 24px 50px -20px #000; }
+
+.chips li { padding: 0; }
+.chips a { display: block; padding: 7px 13px; border-radius: inherit; color: inherit; text-decoration: none; transition: background .2s, color .2s; }
+.chips a:hover, .chips a:focus-visible { background: var(--or); color: #000; }
+.m-sub small { font-weight: 400; opacity: .6; font-size: 13px; }
