@@ -8,7 +8,7 @@ Feito em HTML, CSS e JavaScript puros: sem framework, sem build e sem dependênc
 
 ```
 index.html                 página inicial
-produtos/<produto>.html    uma página por produto (77 páginas)
+produtos/<produto>.html    uma página por produto (108 páginas)
 404.html  robots.txt  sitemap.xml  site.webmanifest
 assets/
   css/styles.css           estilos (mobile-first)

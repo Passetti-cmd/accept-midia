@@ -1,3 +1,4 @@
+window.WA = window.WA || "5511988010718";
 /* Accept Mídia — interações. JS puro, sem dependências. */
 (() => {
   const $ = (s, el = document) => el.querySelector(s);
